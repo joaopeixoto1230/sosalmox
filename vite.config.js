@@ -6,6 +6,11 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    // `docs/sosalmox-para-erp` é uma CÓPIA congelada das regras, feita para o
+    // ERP. Rodar os testes dela aqui dobrava o total (412 em vez de 206) e,
+    // pior, uma cópia desatualizada passaria verde enquanto o original mudou.
+    // A cópia é atualizada de propósito, quando o pacote for reenviado.
+    exclude: ['**/node_modules/**', '**/dist/**', 'docs/**'],
   },
   server: {
     proxy: {

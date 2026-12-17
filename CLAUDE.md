@@ -72,6 +72,24 @@ Inventário de funcionalidades que JÁ EXISTEM e não podem sumir:
   aba fica com o nome do relatório). OS → `Relatório Manutenção - <equipamento>`;
   período → `Relatório de Manutenções - <período>`. Ao criar um relatório novo, usar o helper —
   `/`, `:` e afins são trocados por `-` porque quebram o nome no Mac e no Windows.
+- ⚠️ **O MECÂNICO (`franca`) precisa de UPDATE em `filtros`** (17/12/2026). A conclusão da OS
+  desconta os filtros usados na MESMA transação que fecha a ordem; sem essa permissão a
+  transação inteira é negada e ele não conclui OS nenhuma — a tela só diz "Missing or
+  insufficient permissions", sem dizer o que faltou. As regras estavam incoerentes: ele já
+  gravava a baixa em `baixas_filtro` mas não podia descontar a quantidade no filtro, que é a
+  outra metade da mesma operação. Criar e excluir filtro segue fora do alcance dele.
+  - Ao mexer em permissão, conferir TODAS as coleções que o fluxo escreve, não só a principal:
+    a conclusão toca `ordens_servico`, `filtros`, `baixas_filtro`, `fotos_os`, `geradores` e
+    `caminhoes`. Uma negada derruba a transação toda.
+  - `entradas_filtro` continua só para admin/gerente/almoxarife — o botão Entrada aparece na
+    tela de Filtros do mecânico e vai falhar se ele usar. Decisão pendente do João.
+- ⚠️ **`proximaPreventiva` é TEXTO LIVRE, não data** (campo com placeholder "Ex: 500h ou
+  10/09/2026"). Por isso o alerta de preventiva do painel e do e-mail **não dispara** na
+  prática: `diasDeAtraso` só entende `aaaa-mm-dd`. Verificado em 17/12/2026 com os valores
+  reais — `1671.4` dá NaN, `500h` e `10/09/2026` dão null, e nenhum dos três alerta.
+  Preventiva de gerador é por HORÍMETRO e de veículo pode ser por data/km: enquanto os dois
+  viverem no mesmo campo de texto, o alerta não tem como funcionar. **Resolver exige decisão
+  de modelagem, não remendo no parser.**
 - Conclusão de OS com: relatório de serviço, problemas encontrados, próxima preventiva
 - Adicionar filtros a OS aberta; baixa automática de filtros na conclusão
 - Numeração OS-YYYY-NNN via `contadores/ordens_servico`

@@ -118,9 +118,17 @@ service cloud.firestore {
     }
 
     // Fase 2 — Filtros
+    // ⚠️ O MECÂNICO precisa de UPDATE aqui. A conclusão da OS baixa os filtros
+    // usados na mesma transação que fecha a ordem — sem esta permissão a
+    // transação inteira é negada e ele não consegue concluir OS nenhuma
+    // ("Missing or insufficient permissions", 17/12/2026). As regras estavam
+    // incoerentes: ele já podia gravar a baixa em `baixas_filtro`, mas não
+    // descontar a quantidade no filtro, que é a outra metade da mesma operação.
+    // CRIAR e EXCLUIR filtro segue sendo cadastro, e continua fora do alcance dele.
     match /filtros/{docId} {
       allow read: if isAuthenticated() && isActive();
-      allow write: if hasRole(['admin', 'gerente', 'almoxarife']) && isActive();
+      allow update: if hasRole(['admin', 'gerente', 'almoxarife', 'franca']) && isActive();
+      allow create, delete: if hasRole(['admin', 'gerente', 'almoxarife']) && isActive();
     }
 
     match /entradas_filtro/{docId} {
