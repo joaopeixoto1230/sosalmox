@@ -76,10 +76,18 @@ service cloud.firestore {
       allow delete: if hasRole(['admin', 'gerente']) && isActive();
     }
 
-    // Fase 3 — Compras (todos menos o franca/mecanico)
+    // Fase 3 — Compras. O mecânico não vê a fila, mas CRIA solicitação (ver abaixo).
+    // ⚠️ O MECÂNICO precisa de CREATE aqui, mesmo sem ver a tela de Compras.
+    // A baixa de filtro dispara a solicitação automática quando o estoque
+    // chega no mínimo, e `criarSolicitacaoCompra` engole o erro
+    // (catch silencioso). Sem esta permissão a baixa dele passava, a
+    // solicitação era negada em silêncio, e o filtro acabava sem ninguém ter
+    // pedido — justamente com quem mais consome filtro (17/12/2026).
+    // Ele NÃO lê nem move a fila: só dispara o pedido. `addDoc` não exige read.
     match /solicitacoes_compra/{docId} {
       allow read: if hasRole(['admin', 'gerente', 'almoxarife', 'compras']) && isActive();
-      allow write: if hasRole(['admin', 'gerente', 'almoxarife', 'compras']) && isActive();
+      allow create: if hasRole(['admin', 'gerente', 'almoxarife', 'compras', 'franca']) && isActive();
+      allow update, delete: if hasRole(['admin', 'gerente', 'almoxarife', 'compras']) && isActive();
     }
 
     match /fornecedores/{docId} {
@@ -131,9 +139,12 @@ service cloud.firestore {
       allow create, delete: if hasRole(['admin', 'gerente', 'almoxarife']) && isActive();
     }
 
+    // O mecânico registra entrada de filtro: é ele quem recebe e confere o que
+    // chega para a manutenção (decisão do João, 17/12/2026). O botão Entrada já
+    // aparecia na tela de Filtros dele e falhava.
     match /entradas_filtro/{docId} {
       allow read: if isAuthenticated() && isActive();
-      allow create: if hasRole(['admin', 'gerente', 'almoxarife']) && isActive();
+      allow create: if hasRole(['admin', 'gerente', 'almoxarife', 'franca']) && isActive();
     }
 
     match /baixas_filtro/{docId} {

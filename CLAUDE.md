@@ -81,8 +81,16 @@ Inventário de funcionalidades que JÁ EXISTEM e não podem sumir:
   - Ao mexer em permissão, conferir TODAS as coleções que o fluxo escreve, não só a principal:
     a conclusão toca `ordens_servico`, `filtros`, `baixas_filtro`, `fotos_os`, `geradores` e
     `caminhoes`. Uma negada derruba a transação toda.
-  - `entradas_filtro` continua só para admin/gerente/almoxarife — o botão Entrada aparece na
-    tela de Filtros do mecânico e vai falhar se ele usar. Decisão pendente do João.
+  - `entradas_filtro` também liberado para ele (decisão do João, 17/12/2026): é quem recebe e
+    confere o que chega para a manutenção.
+  - ⚠️ **E `solicitacoes_compra` precisa de CREATE para `franca`**, mesmo ele não vendo a tela
+    de Compras. A baixa de filtro dispara a solicitação automática ao chegar no mínimo, e
+    `criarSolicitacaoCompra` engolia o erro: a baixa dele passava, o pedido era **negado em
+    silêncio** e o filtro acabava sem ninguém ter pedido — justamente com quem mais consome
+    filtro. Ele só CRIA; não lê nem move a fila (`addDoc` não exige read).
+  - Os `catch` de `utils/notificacoes.js` deixaram de ser mudos: agora vão para o console.
+    **Não voltar a usar `catch { /* silently fail */ }`** — foi ele que escondeu isso. Falha
+    em notificação/solicitação não pode derrubar a operação, mas tem que deixar rastro.
 - ⚠️ **`proximaPreventiva` é TEXTO LIVRE, não data** (campo com placeholder "Ex: 500h ou
   10/09/2026"). Por isso o alerta de preventiva do painel e do e-mail **não dispara** na
   prática: `diasDeAtraso` só entende `aaaa-mm-dd`. Verificado em 17/12/2026 com os valores

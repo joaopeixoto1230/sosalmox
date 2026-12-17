@@ -27,7 +27,11 @@ export async function criarNotificacao(uid, mensagem, tipo = 'info', link = '') 
       lida: false,
       criadoEm: serverTimestamp(),
     })
-  } catch { /* silently fail */ }
+  } catch (e) {
+    // Notificação é extra: falhar aqui não pode derrubar a operação que a
+    // disparou. Mas deixa rastro — ver a nota em `criarSolicitacaoCompra`.
+    console.error('Falha ao criar notificação:', e)
+  }
 }
 
 // Notifica todos os usuários de certos perfis (ex: ['admin','compras']).
@@ -45,7 +49,9 @@ export async function notificarPerfis(perfis, mensagem, tipo = 'info', link = ''
       lidoPor: [],
       criadoEm: serverTimestamp(),
     })
-  } catch { /* silently fail */ }
+  } catch (e) {
+    console.error('Falha ao notificar perfis', perfis, e)
+  }
 }
 
 export async function notificarEstoqueBaixo(item) {
@@ -75,5 +81,14 @@ export async function criarSolicitacaoCompra(item, tipo = 'filtro') {
       status: 'pendente',
       criadoEm: serverTimestamp(),
     })
-  } catch { /* silently fail */ }
+  } catch (e) {
+    // ⚠️ NÃO derruba a baixa do filtro: a solicitação é um extra, e falhar
+    // aqui não pode impedir o estoque de ser atualizado. Mas tem que DEIXAR
+    // RASTRO. Até 17/12/2026 isto era `catch { /* silently fail */ }` e
+    // escondeu que o mecânico não tinha permissão de criar solicitação: a
+    // baixa dele passava, o pedido automático era negado em silêncio, e o
+    // filtro acabava sem ninguém ter pedido — justamente com quem mais
+    // consome filtro.
+    console.error('Falha ao criar solicitação de compra automática para', item?.nome, e)
+  }
 }
