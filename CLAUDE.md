@@ -111,6 +111,16 @@ Inventário de funcionalidades que JÁ EXISTEM e não podem sumir:
 
 ### Patrimônio (`src/components/patrimonio/`)
 - GG-001 a GG-107 + caminhões + empilhadeiras; status automático por evento/OS/devolução
+- **Lista da frota em PDF** (`utils/listaFrota.js`, botão "Lista em PDF" no topo de
+  `/geradores`, 23/12/2026): a frota só existia card a card na tela e não havia como mandar
+  para fora da empresa. Sai com o MESMO recorte da tela — filtrou por status ou buscou, o
+  papel traz só aquilo, e o cabeçalho diz qual filtro foi usado.
+  - O botão NÃO fica dentro de `podeAdministrar`: imprimir a lista não é administrar a frota,
+    e o mecânico também precisa dela.
+  - `montarHtmlFrota` é separada de `gerarListaFrota` de propósito — dá para renderizar e
+    CONFERIR o documento sem navegador de usuário no meio. `resumoFrota` e `horimetroTexto`
+    têm teste: defeito é marcador, não situação (contar como situação faria a soma passar do
+    total), e equipamento sem horímetro diz "sem horímetro", nunca 0 h.
 - Status "Em Locação" e "Sublocado"; edição de horímetro e opção "sem horímetro"
 - Edição de gerador liberada para almoxarife e mecânico
 - DetalheGG: edição inclui a **Ficha técnica (placas)** — motor, alternador, tensão,

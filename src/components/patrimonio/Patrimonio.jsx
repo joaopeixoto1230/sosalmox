@@ -7,6 +7,7 @@ import { statusGeradorLabel, statusGeradorCor } from '../../utils/formatters'
 import GGCard from './GGCard'
 import NovoGeradorModal from './NovoGeradorModal'
 import { grupoPorChave } from './gruposFrota'
+import { gerarListaFrota } from '../../utils/listaFrota'
 
 const STATUS_OPCOES = ['Todos', 'Disponível', 'Em Evento', 'Em Locação', 'Sublocado', 'Manutenção', 'Defeito']
 const STATUS_MAP = { 'Disponível': 'disponivel', 'Em Evento': 'em_evento', 'Em Locação': 'locacao', 'Sublocado': 'sublocado', 'Manutenção': 'manutencao', 'Defeito': 'defeito' }
@@ -53,6 +54,16 @@ export default function Patrimonio() {
     })
   }, [ativos, busca, statusFiltro, grupo])
 
+  // O papel tem que dizer o que está nele: se a tela está filtrada, o
+  // documento sai com o mesmo recorte e o cabeçalho explica qual.
+  const recorteAtual = useMemo(() => {
+    const partes = []
+    if (grupo) partes.push(grupo.label)
+    if (statusFiltro !== 'Todos') partes.push(statusFiltro)
+    if (busca.trim()) partes.push(`busca "${busca.trim()}"`)
+    return partes.join(' · ')
+  }, [grupo, statusFiltro, busca])
+
   const stats = useMemo(() => ({
     total: ativos.length,
     disponiveis: ativos.filter(g => g.status === 'disponivel').length,
@@ -70,16 +81,30 @@ export default function Patrimonio() {
           <h1 className="text-2xl font-bold text-brand-black">Patrimônio de Geradores</h1>
           <p className="text-gray-500 text-sm mt-1">Frota completa com {stats.total} geradores.</p>
         </div>
-        {podeAdministrar && (
-          <div className="flex gap-2 flex-shrink-0">
-            <button onClick={() => navigate('/manutencao/nova')} className="btn-secondary text-sm">
-              + Nova OS
-            </button>
-            <button onClick={() => setModalNovo(true)} className="btn-primary text-sm">
-              + Novo gerador
-            </button>
-          </div>
-        )}
+        <div className="flex gap-2 flex-shrink-0">
+          <button
+            onClick={() => gerarListaFrota(filtrados, recorteAtual)}
+            disabled={filtrados.length === 0}
+            className="btn-secondary text-sm gap-2 disabled:opacity-50"
+            title="Gerar a lista para imprimir ou salvar em PDF"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Lista em PDF
+          </button>
+          {podeAdministrar && (
+            <>
+              <button onClick={() => navigate('/manutencao/nova')} className="btn-secondary text-sm">
+                + Nova OS
+              </button>
+              <button onClick={() => setModalNovo(true)} className="btn-primary text-sm">
+                + Novo gerador
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
